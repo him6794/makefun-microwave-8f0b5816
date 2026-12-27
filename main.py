@@ -28,8 +28,41 @@ def resolve_output_file() -> str:
     return os.path.join(directory, "entry.txt")
 
 
+def _rule_problem(text: str, ceiling: int) -> str | None:
+    """Explain the gate failure for text, or None when text is fine."""
+    if "\n" in text:
+        return "newlines sneak in, so it is not one line"
+    if not text.strip():
+        return "nothing but blank space"
+    if len(text) > ceiling:
+        return f"{len(text)} characters, {len(text) - ceiling} over the ceiling"
+    return None
+
+
+# For a human eyeballing the gate, never for the emitted file.
+def _rule_report(text: str, ceiling: int) -> dict[str, object]:
+    """Report how text measures up against the gate, field by field."""
+    return {
+        "size": len(text),
+        "ceiling": ceiling,
+        "headroom": ceiling - len(text),
+        "single": "\n" not in text,
+        "meaningful": bool(text.strip()),
+        "fits": len(text) <= ceiling,
+        "issue": _rule_problem(text, ceiling),
+    }
+
+
+def _check_rule() -> None:
+    """Stop before writing if the joined rule breaks the gate."""
+    issue = _rule_report(ENTRY_LINE, 160)["issue"]
+    if issue is not None:
+        raise ValueError(f"rule must be one non-blank line of at most 160 characters: {issue}")
+
+
 def emit_entry() -> None:
     """Write the entry line followed by one trailing newline."""
+    _check_rule()
     with open(resolve_output_file(), "w", encoding="utf-8", newline="\n") as handle:
         handle.write(ENTRY_LINE + "\n")
 
