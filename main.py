@@ -6,11 +6,14 @@ import os
 
 _OUT_NAME = "entry.txt"
 
-LINE = (
+# Split the single line into rule + warning for readability;
+# concatenation reproduces the original line byte-for-byte.
+_RULE = (
     "Please, if you heat up yesterday's leftovers, do kindly ensure they are "
-    "yours. The tuna that appeared on Thursday belonged to no one and haunts "
-    "us still."
+    "yours. "
 )
+_WARNING = "The tuna that appeared on Thursday belonged to no one and haunts us still."
+LINE = _RULE + _WARNING
 
 
 def main() -> None:
